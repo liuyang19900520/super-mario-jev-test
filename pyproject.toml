@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "super-mario-jev-test"
+version = "1.0.0"
+description = "Clean-room Pygame Level 1-1 platformer piloted by free local Jev / System One fast decision models (Structured + Vision Box dual modes)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "liuyang19900520" }
+]
+keywords = ["super-mario", "pygame", "jev", "system-one", "ollama", "tev1", "autonomous-agent", "game-ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment :: Side-Scrolling/Arcade Games",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "pygame-ce>=2.5.0",
+    "numpy>=1.26.0",
+    "httpx>=0.27.0",
+    "pillow>=10.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "build>=1.2.0",
+]
+
+[project.scripts]
+super-mario-jev = "super_mario_jev.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/liuyang19900520/super-mario-jev-test"
+Repository = "https://github.com/liuyang19900520/super-mario-jev-test"
+Issues = "https://github.com/liuyang19900520/super-mario-jev-test/issues"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+super_mario_jev = ["weights/*.npz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
