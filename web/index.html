@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Mario Jev Lab — System One Interactive AI Demo</title>
+  <meta
+    name="description"
+    content="100% local, zero-cost interactive Level 1-1 platformer piloted by a DAgger-distilled Jev / System One MLP with real-time Pure-RGB Vision Box detection and optional local Ollama tev1:0.8b."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b1020'/%3E%3Crect x='4' y='2' width='8' height='3' fill='%23e82222'/%3E%3Crect x='3' y='5' width='10' height='3' fill='%23fcd0a4'/%3E%3Crect x='4' y='8' width='8' height='4' fill='%232a5ce0'/%3E%3Crect x='3' y='12' width='4' height='2' fill='%23683a18'/%3E%3Crect x='9' y='12' width='4' height='2' fill='%23683a18'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="lab-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="26" height="26">
+            <rect x="4" y="1" width="8" height="3" fill="#e82222" />
+            <rect x="3" y="4" width="10" height="2" fill="#e82222" />
+            <rect x="4" y="6" width="8" height="3" fill="#fcd0a4" />
+            <rect x="3" y="9" width="10" height="4" fill="#2a5ce0" />
+            <rect x="5" y="10" width="2" height="2" fill="#fcdc40" />
+            <rect x="9" y="10" width="2" height="2" fill="#fcdc40" />
+            <rect x="3" y="13" width="4" height="2" fill="#683a18" />
+            <rect x="9" y="13" width="4" height="2" fill="#683a18" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Super Mario Jev Lab</h1>
+            <span class="tag tag-cyan">System One</span>
+            <span class="tag tag-violet" data-i18n="tag_local">100% Local · $0</span>
+          </div>
+          <p class="brand-sub" data-i18n="subtitle">
+            纯前端 60Hz 第一关自主闯关实验 · 复用 Python DAgger 蒸馏 23.5 KB MLP 权重 · 纯 RGB 像素 Vision Box 识别
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-lang" class="btn btn-ghost btn-sm" type="button" title="Switch language">EN / 中文</button>
+        <a
+          class="btn btn-ghost btn-sm"
+          href="https://github.com/liuyang19900520/super-mario-jev-test/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="link_release"
+        >Release v1.0.0</a>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/liuyang19900520/super-mario-jev-test"
+          target="_blank"
+          rel="noopener noreferrer"
+        >GitHub ↗</a>
+      </div>
+    </header>
+
+    <!-- Lab Control Bar -->
+    <section class="control-bar" aria-label="Lab Controls">
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-i18n="ctrl_pilot">控制</span>
+        <div class="segmented" role="group">
+          <button id="btn-auto" class="seg-btn active" type="button" data-i18n="btn_auto">Auto 自动</button>
+          <button id="btn-manual" class="seg-btn" type="button" data-i18n="btn_manual">Manual 手玩</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-i18n="ctrl_perception">感知模式</span>
+        <div class="segmented" role="group">
+          <button id="btn-mode-vision" class="seg-btn active" type="button">Vision [BOX]</button>
+          <button id="btn-mode-structured" class="seg-btn" type="button">Structured</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-i18n="ctrl_backend">决策引擎</span>
+        <div class="segmented" role="group">
+          <button id="btn-be-neural" class="seg-btn active" type="button">MLP (23.5KB)</button>
+          <button id="btn-be-fast" class="seg-btn" type="button">local-fast</button>
+          <button id="btn-be-ollama" class="seg-btn" type="button">Ollama (BYO)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-i18n="ctrl_speed">倍速</span>
+        <div class="segmented" role="group">
+          <button class="seg-btn speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="seg-btn speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="seg-btn speed-btn" data-speed="2" type="button">2×</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group ctrl-actions">
+        <button id="btn-boxes" class="btn btn-toggle active" type="button" data-i18n="btn_boxes">检测框 [V]</button>
+        <button id="btn-pause" class="btn btn-surface" type="button" data-i18n="btn_pause">暂停 [P]</button>
+        <button id="btn-restart" class="btn btn-accent" type="button" data-i18n="btn_restart">重开 [R]</button>
+      </div>
+    </section>
+
+    <!-- Collapsible BYO Local Ollama Panel -->
+    <section id="ollama-drawer" class="ollama-drawer hidden" aria-label="Local Ollama Configuration">
+      <div class="ollama-header">
+        <div>
+          <strong data-i18n="ollama_title">连接你自己的本地 Ollama (`/v1/systemone`)</strong>
+          <span class="ollama-sub" data-i18n="ollama_sub">
+            浏览器直接请求访客本机 Ollama，作者零云端费用。需先允许跨域访问：
+          </span>
+        </div>
+        <button id="btn-ollama-close" class="btn btn-ghost btn-xs" type="button">✕</button>
+      </div>
+      <div class="ollama-body">
+        <div class="ollama-inputs">
+          <label class="field">
+            <span>Ollama URL</span>
+            <input id="input-ollama-url" type="text" value="http://localhost:11434" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="input-ollama-model" type="text" value="tev1:0.8b" spellcheck="false" />
+          </label>
+          <div class="ollama-btns">
+            <button id="btn-ollama-test" class="btn btn-surface btn-sm" type="button" data-i18n="ollama_test">测试连接</button>
+            <button id="btn-ollama-apply" class="btn btn-primary btn-sm" type="button" data-i18n="ollama_apply">应用并接管</button>
+            <button id="btn-ollama-clear" class="btn btn-ghost btn-sm" type="button" data-i18n="ollama_clear">清缓存</button>
+          </div>
+        </div>
+        <div class="ollama-cmd-row">
+          <code id="ollama-cmd">OLLAMA_ORIGINS="*" ollama serve &amp;&amp; ollama pull tev1:0.8b</code>
+          <button id="btn-copy-ollama-cmd" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_copy">复制</button>
+        </div>
+        <div id="ollama-status" class="ollama-status" data-i18n="ollama_hint">
+          提示：点击「测试连接」检查本机 Ollama 是否已拉取 tev1:0.8b；不可达时不会卡死页面。
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Lab Stage -->
+    <main class="lab-stage">
+      <!-- Left: Arcade Monitor -->
+      <div class="monitor-column">
+        <div class="arcade-bar">
+          <div class="arcade-metrics">
+            <span class="metric metric-gold">WORLD 1-1</span>
+            <span class="metric">SCORE <strong id="val-score">000000</strong></span>
+            <span class="metric metric-gold">COINS <strong id="val-coins">00</strong></span>
+            <span class="metric">STOMPS <strong id="val-stomps">0</strong></span>
+            <span class="metric">TIME <strong id="val-time">300</strong></span>
+            <span class="metric">FPS <strong id="val-fps">60.0</strong></span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="val-progress" class="progress-pct">0.0%</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="game-canvas" width="800" height="480" aria-label="Super Mario Jev Level 1-1 Canvas"></canvas>
+          <div id="loading-overlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <span data-i18n="loading_weights">Loading 23.5 KB System One MLP weights...</span>
+          </div>
+        </div>
+
+        <!-- Touch / Manual Controls -->
+        <div id="touch-controls" class="touch-controls">
+          <div class="touch-pad-left">
+            <button id="touch-left" class="touch-btn" type="button" aria-label="Move Left">◀</button>
+            <button id="touch-right" class="touch-btn" type="button" aria-label="Move Right">▶</button>
+          </div>
+          <div class="touch-hint" data-i18n="manual_hint">
+            手动按键：← / → 移动 · Space 跳跃 · Shift 加速（随时按 A 切回自动）
+          </div>
+          <div class="touch-pad-right">
+            <button id="touch-run" class="touch-btn touch-btn-wide" type="button">RUN</button>
+            <button id="touch-jump" class="touch-btn touch-btn-wide touch-btn-jump" type="button">JUMP</button>
+          </div>
+        </div>
+
+        <!-- Box Color Legend & Hotkey Strip -->
+        <div class="legend-strip">
+          <div class="legend-items">
+            <span class="legend-dot"><i style="background:#58e0ff"></i>HERO</span>
+            <span class="legend-dot"><i style="background:#5cf486"></i>PIPE / OBSTACLE</span>
+            <span class="legend-dot"><i style="background:#ff568c"></i>ENEMY</span>
+            <span class="legend-dot"><i style="background:#ffc638"></i>PIT</span>
+            <span class="legend-dot"><i style="background:#8cffa0"></i>FLAG</span>
+          </div>
+          <div class="hotkey-strip">
+            <span><kbd>A</kbd> Auto</span>
+            <span><kbd>M</kbd> Vision/Struct</span>
+            <span><kbd>B</kbd> Backend</span>
+            <span><kbd>V</kbd> Boxes</span>
+            <span><kbd>P</kbd> Pause</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Jev System One Live Telemetry HUD -->
+      <aside class="hud-panel" aria-label="Jev System One Telemetry HUD">
+        <div class="hud-title-row">
+          <h2>JEV SYSTEM ONE HUD</h2>
+          <span id="hud-live-dot" class="live-dot" title="60Hz Loop Active"></span>
+        </div>
+
+        <div class="hud-pills">
+          <span id="pill-ctrl" class="pill pill-emerald">AUTO AGENT</span>
+          <span id="pill-mode" class="pill pill-violet">VISION [BOX]</span>
+          <span id="pill-cache" class="pill pill-slate hidden">CACHED</span>
+        </div>
+
+        <div class="hud-card meta-card">
+          <div class="meta-row">
+            <span class="meta-k">Backend</span>
+            <span id="hud-backend" class="meta-v">local-neural</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-k">Model</span>
+            <span id="hud-model" class="meta-v">system-one-mlp-64x64</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-k">Latency</span>
+            <span id="hud-latency" class="meta-v val-green">0.08 ms · 0 calls</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-k">Vision</span>
+            <span id="hud-vision-ms" class="meta-v val-cyan">RGB ImageData: 0.0 ms</span>
+          </div>
+        </div>
+
+        <!-- Primitive 1: Choice -->
+        <div class="hud-section">
+          <div class="sec-hdr">
+            <span class="sec-name sec-gold">CHOICE: action</span>
+            <span id="hud-choice-conf" class="sec-val">conf 0.0%</span>
+          </div>
+          <div id="choice-bars" class="choice-bars"></div>
+        </div>
+
+        <!-- Primitive 2: Noul -->
+        <div class="hud-section">
+          <div class="sec-hdr">
+            <span class="sec-name sec-cyan">NOUL: must_jump</span>
+            <span id="hud-noul-val" class="sec-val">0.00</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-noul-bar" class="meter-fill meter-cyan" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Primitive 3: Score -->
+        <div class="hud-section">
+          <div class="sec-hdr">
+            <span class="sec-name sec-orange">SCORE: danger_level</span>
+            <span id="hud-score-val" class="sec-val">0.00 / 3.0 (SAFE)</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-score-bar" class="meter-fill meter-safe" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Perception Snapshot -->
+        <div class="hud-card snap-card">
+          <div class="snap-hdr">PERCEPTION SNAPSHOT</div>
+          <div id="hud-snapshot" class="snap-text">Initializing pure-RGB Vision Box pipeline...</div>
+          <div id="hud-status-note" class="status-note"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Live System One JSON Inspector -->
+    <section class="inspector-deck" aria-label="Live System One JSON Inspector">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span class="pulse-badge">LIVE</span>
+          <h3 data-i18n="insp_title">System One `/v1/systemone` 实时协议报文 Inspector</h3>
+          <span class="inspector-sub" data-i18n="insp_sub">
+            单次前向推理并行输出 Choice + Noul + Score + Box（非逐字 CoT 生成）
+          </span>
+        </div>
+        <div class="inspector-controls">
+          <button id="btn-freeze-json" class="btn btn-surface btn-xs" type="button" data-i18n="btn_freeze">冻结帧</button>
+          <button id="btn-copy-json" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_copy_json">复制 JSON</button>
+          <button id="btn-toggle-features" class="btn btn-ghost btn-xs active" type="button" data-i18n="btn_features">14 维特征</button>
+          <button id="btn-collapse-insp" class="btn btn-ghost btn-xs" type="button" data-i18n="btn_collapse">收起</button>
+        </div>
+      </div>
+
+      <div id="inspector-body" class="inspector-body">
+        <div class="json-pane">
+          <pre id="json-output" class="json-pre"><code>Waiting for first System One decision...</code></pre>
+        </div>
+        <div id="features-pane" class="features-pane">
+          <div class="features-hdr">
+            <span data-i18n="feat_title">统一 14 维感知特征向量 (Structured / Vision 同构)</span>
+            <span class="feat-dim">Float32Array[14]</span>
+          </div>
+          <div id="features-grid" class="features-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experiment Architecture & Benchmark Deck -->
+    <section class="info-deck" aria-label="Experiment Overview and Benchmarks">
+      <div class="cards-grid">
+        <article class="info-card">
+          <div class="card-kicker">01 · PARADIGM</div>
+          <h3 data-i18n="card1_title">什么是 Jev / System One 快速决策？</h3>
+          <p data-i18n="card1_body">
+            传统 LLM 玩游戏需要逐 Token 生成长篇推理文本（数百毫秒至数秒）。System One 协议在单次前向计算中并行评估四种类型化原语：
+            <code>Choice</code>（5 动作分布）、<code>Noul</code>（起跳伯努利概率）、<code>Score</code>（0–3 危险量表）与 <code>Box</code>（视觉边界框），实现 60Hz 毫秒级闭环控制。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="card-kicker">02 · ZERO-CHEAT VISION</div>
+          <h3 data-i18n="card2_title">纯 RGB 像素 Vision [BOX] 零作弊感知</h3>
+          <p data-i18n="card2_body">
+            在 <strong>Vision [BOX]</strong> 模式下，感知器绝不读取关卡数组或敌人坐标，而是通过离屏 Canvas <code>getImageData()</code> 扫描 400×240 纯 RGB 帧缓冲，实时检出
+            <code>HERO</code> / <code>PIPE</code> / <code>ENEMY</code> / <code>PIT</code> / <code>FLAG</code> 的标准 Jev 归一化 <code>Box</code> 并映射为 14 维战术特征。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="card-kicker">03 · SINGLE SOURCE OF TRUTH</div>
+          <h3 data-i18n="card3_title">双端同源：直接复用 Python DAgger 权重</h3>
+          <p data-i18n="card3_body">
+            浏览器中运行的 <code>14 → 64 → 64</code> 多头 SiLU MLP 与 Python 桌面版共用完全相同的 5,798 个参数（经 2 轮 DAgger 蒸馏训练，由 <code>system_one_mlp.npz</code> 导出为 19 KB gzip <code>weights.json</code>），纯 <code>Float32Array</code> 推理耗时 &lt; 0.1 ms。
+          </p>
+        </article>
+      </div>
+
+      <!-- Verified Benchmarks -->
+      <div class="bench-card">
+        <div class="bench-header">
+          <div>
+            <h3 data-i18n="bench_title">实测第一关 100% 通关对比成绩 / Verified Level 1-1 Benchmarks</h3>
+            <p class="bench-sub" data-i18n="bench_sub">
+              所有后端均 100% 免费、本地离线运行；桌面端另支持接入本机 Ollama <code>tev1:0.8b</code> 真·开源大模型。
+            </p>
+          </div>
+          <div class="bench-links">
+            <a
+              class="btn btn-surface btn-sm"
+              href="https://github.com/liuyang19900520/super-mario-jev-test/blob/main/docs/ARCHITECTURE_AND_WEB_GUIDE.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="link_arch"
+            >架构详解文档 ↗</a>
+            <a
+              class="btn btn-primary btn-sm"
+              href="https://github.com/liuyang19900520/super-mario-jev-test/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="link_wheel"
+            >下载 Python .whl ↗</a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Runtime &amp; Backend</th>
+                <th>Model</th>
+                <th>Perception Mode</th>
+                <th>Result</th>
+                <th>Score</th>
+                <th>Stomps</th>
+                <th>Avg Latency</th>
+                <th>Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>Browser Web</strong> · <code>local-neural</code></td>
+                <td><code>system-one-mlp-64x64</code> (JSON)</td>
+                <td><code>vision</code> (Canvas RGB <code>Box</code>)</td>
+                <td><span class="badge-win">100% WON</span></td>
+                <td id="bench-live-score">Live Demo</td>
+                <td id="bench-live-stomps">—</td>
+                <td id="bench-live-lat">&lt; 0.1 ms</td>
+                <td>$0 (Browser)</td>
+              </tr>
+              <tr>
+                <td>Python · <code>local-neural</code></td>
+                <td><code>system-one-mlp-64x64</code> (23.5 KB)</td>
+                <td><code>structured</code></td>
+                <td><span class="badge-win">100% WON</span></td>
+                <td>2,724</td>
+                <td>2</td>
+                <td>0.08 ms</td>
+                <td>$0 (Offline)</td>
+              </tr>
+              <tr>
+                <td>Python · <code>local-neural</code></td>
+                <td><code>system-one-mlp-64x64</code> (23.5 KB)</td>
+                <td><code>vision</code> (Pure RGB <code>Box</code>)</td>
+                <td><span class="badge-win">100% WON</span></td>
+                <td>2,292</td>
+                <td>2</td>
+                <td>0.12 ms</td>
+                <td>$0 (Offline)</td>
+              </tr>
+              <tr>
+                <td>Python · <code>ollama</code> (Local LLM)</td>
+                <td><code>tev1:0.8b</code> via <code>/v1/systemone</code></td>
+                <td><code>structured</code></td>
+                <td><span class="badge-win">100% WON</span></td>
+                <td><strong>2,956</strong></td>
+                <td><strong>6</strong></td>
+                <td class="wrap-cell">92.54 ms (39 live + 777 cached)</td>
+                <td>$0 (Local)</td>
+              </tr>
+              <tr>
+                <td>Python · <code>local-fast</code></td>
+                <td><code>system-one-calibrated-v1</code></td>
+                <td><code>vision</code> / <code>structured</code></td>
+                <td><span class="badge-win">100% WON</span></td>
+                <td>2,592 / 2,724</td>
+                <td>3 / 2</td>
+                <td>0.03 ms</td>
+                <td>$0 (Offline)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lab-footer">
+      <div>
+        <strong>Clean-Room Copyright-Free Educational Project (MIT License)</strong> ·
+        <span data-i18n="footer_notice">
+          所有像素精灵与物理引擎均为 100% 原创程序化生成，不含任何任天堂 ROM、贴图或音频素材。
+        </span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/liuyang19900520/super-mario-jev-test" target="_blank" rel="noopener noreferrer">Source</a>
+        <span>·</span>
+        <a href="https://github.com/liuyang19900520/super-mario-jev-test/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">NOTICE.md</a>
+        <span>·</span>
+        <a href="https://github.com/liuyang19900520/super-mario-jev-test/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

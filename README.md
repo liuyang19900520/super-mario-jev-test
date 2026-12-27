@@ -1,8 +1,13 @@
 # Super Mario Jev Test (`super-mario-jev-test`)
 
+[![Live Web Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Web%20Demo-GitHub%20Pages-34d399?style=for-the-badge)](https://liuyang19900520.github.io/super-mario-jev-test/)
 [![CI](https://github.com/liuyang19900520/super-mario-jev-test/actions/workflows/ci.yml/badge.svg)](https://github.com/liuyang19900520/super-mario-jev-test/actions/workflows/ci.yml)
+[![Pages](https://github.com/liuyang19900520/super-mario-jev-test/actions/workflows/pages.yml/badge.svg)](https://github.com/liuyang19900520/super-mario-jev-test/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+
+> **在线即玩 / Try Live in Browser (Zero Install, \$0):** https://liuyang19900520.github.io/super-mario-jev-test/
+> 打开即自动以 **纯 RGB 像素 Vision (`Box`)** 模式跑完第一关，直接复用 Python 训练的同一份 `23.5 KB` System One MLP 权重（`19 KB` gzip JSON），内置实时 `/v1/systemone` JSON Inspector 与访客本机 Ollama `tev1:0.8b` 彩蛋联动。
 
 一个 **100% 免费、100% 纯本地运行、零版权风险** 的超级玛丽第一关（World 1-1 风格）自动闯关学习项目，采用 **Jev / System One 快速决策协议**（`Choice` / `Noul` / `Score` / `Box`），支持 **结构化状态** 与 **纯 RGB 画面像素视觉 (`Box`)** 双模式实时切换，并附带 Pygame 桌面可视化 HUD 与开箱即用的发布包。
 
@@ -144,6 +149,12 @@ pytest -v
 
 # 重新执行 DAgger 蒸馏训练并生成内置轻量权重 src/super_mario_jev/weights/system_one_mlp.npz
 python scripts/train_local_jev.py
+
+# 将训练好的 MLP 权重导出为浏览器静态实验版 JSON (web/weights.json, ~48 KB / 19 KB gzip)
+python scripts/export_web_weights.py
+
+# 本地预览静态 Web 实验版
+python -m http.server 8765 --directory web
 
 # 重新录制 README 演示截图与 GIF
 python scripts/capture_demo.py

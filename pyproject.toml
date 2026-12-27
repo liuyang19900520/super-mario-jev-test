@@ -43,6 +43,7 @@ super-mario-jev = "super_mario_jev.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/liuyang19900520/super-mario-jev-test"
+"Live Demo" = "https://liuyang19900520.github.io/super-mario-jev-test/"
 Repository = "https://github.com/liuyang19900520/super-mario-jev-test"
 Issues = "https://github.com/liuyang19900520/super-mario-jev-test/issues"
 
